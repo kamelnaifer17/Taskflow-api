@@ -1,0 +1,41 @@
+version: '3.9'
+services:
+  api:
+    build: .
+    container_name: task-api
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    depends_on:
+      - postgres
+      - redis
+      
+    networks:
+      - tasknet
+
+  postgres:
+    image: postgres:16
+    container_name: task-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: taskdb
+    ports:
+      - "5432:5432"
+    networks:
+      - tasknet
+
+  redis:
+    image: redis:7
+    container_name: task-redis
+    restart: always
+    ports:
+      - "6379:6379"
+    networks:
+      - tasknet
+
+networks:
+  tasknet:
+    driver: bridge
